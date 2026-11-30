@@ -45,3 +45,59 @@ export const ABOUT_KIRPA = {
     },
   ],
 } as const;
+
+export const ABOUT_INTRO = {
+  eyebrow: ABOUT_KIRPA.eyebrow,
+  headlineLead: ABOUT_KIRPA.headlineLead,
+  headlineAccent: ABOUT_KIRPA.headlineAccent,
+  summary: ABOUT_KIRPA.summary,
+};
+
+export const WHO_WE_ARE = {
+  assetClasses: [
+    "Off-Plan Investments",
+    "Land Transactions",
+    "Strategic Portfolio Building",
+    "Luxury Beachfront Handovers",
+  ],
+  eyebrow: "WHO WE ARE",
+  heading: "Specialist Real Estate Advisory in Dubai",
+  paragraphs: ABOUT_KIRPA.paragraphs,
+  headquartersNote: "Headquartered in Dubai · Serving Global Investors & NRIs",
+};
+
+export interface FounderInfo {
+  name: string;
+  role: string;
+  attribution: string;
+  eyebrow: string;
+  image: string;
+  paragraphs: string[];
+}
+
+export interface FounderStat {
+  label: string;
+  value: number;
+  suffix: string;
+  decimals: number;
+}
+
+export const FOUNDER: FounderInfo = {
+  name: "Vijay Ram Illa",
+  role: "Founder & CEO",
+  attribution: "Founder & Managing Director · Kirpa Properties",
+  eyebrow: "EXECUTIVE LEADERSHIP",
+  image: "/images/about-kirpa.jpg",
+  paragraphs: [
+    "With over two decades of international real estate and engineering expertise, Vijay Ram Illa leads Kirpa Properties with a commitment to transparent, institutional-grade property acquisition across Dubai.",
+    "Our advisory bridges global capital with prime off-plan developments, luxury beachfront handovers, and high-yielding commercial assets.",
+  ],
+};
+
+export const FOUNDER_STATS: FounderStat[] = [
+  { label: "Years Experience", value: 20, suffix: "+", decimals: 0 },
+  { label: "Sq. Ft. Delivered", value: 3.1, suffix: "M", decimals: 1 },
+  { label: "Client Satisfaction", value: 99, suffix: "%", decimals: 0 },
+  { label: "Portfolio Value", value: 850, suffix: "M+", decimals: 0 },
+];
+

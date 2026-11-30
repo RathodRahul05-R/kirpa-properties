@@ -5,6 +5,15 @@ export type BlogCategory =
   | "Engineering"
   | "Commercial";
 
+export const BLOG_CATEGORIES = [
+  "All",
+  "Development",
+  "Off-Plan",
+  "Investment",
+  "Engineering",
+  "Commercial",
+] as const;
+
 export interface BlogSectionContent {
   heading: string;
   body: string;
@@ -36,6 +45,7 @@ export interface BlogPost {
   readTime: string;
   image: string;
   sections: BlogSectionContent[];
+  featured?: boolean;
 }
 
 export const BENTO_BLOG_CARDS: BentoCardData[] = [
@@ -191,6 +201,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "block-b1000-rising",
     number: "02",
     tag: "NELA 1",
+    featured: true,
     title: "Block B1000 Rising: Structural Steel & Precast Facade Assembly",
     excerpt:
       "A deep dive into the engineering execution of Block B1000, detailing precision precast installation, high-performance thermal glazing, and accelerated floor cycles.",
