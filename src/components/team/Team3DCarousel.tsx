@@ -213,6 +213,7 @@ export function Team3DCarousel() {
         style={{
           perspective: "1200px",
           perspectiveOrigin: "50% 45%",
+          touchAction: "pan-y",
         }}
       >
         {/* Soft edge fade masks on left and right */}

@@ -38,6 +38,7 @@ html {
   /* Lenis overrides scroll behaviour – keep this auto */
   scroll-behavior: auto;
   font-size: 16px;
+  touch-action: pan-y;
 }
 
 body {
@@ -47,6 +48,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
+  touch-action: pan-y;
 }
 
 /* Prevent fouc on lenis init */

@@ -52,6 +52,15 @@ export function Preloader({ progress, isComplete, onDone }: PreloaderProps) {
     }
   }, [progress, isComplete]);
 
+  // Hard safety fallback timeout (max 2.5 seconds) ensuring UI always unlocks
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      onDone();
+    }, 2500);
+
+    return () => clearTimeout(safetyTimer);
+  }, [onDone]);
+
   // Complete & smooth curtain lift animation
   useEffect(() => {
     if (!isComplete) return;

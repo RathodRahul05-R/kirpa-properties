@@ -143,6 +143,7 @@ export function TeamCurvedRibbon() {
       {/* ── Auto-Scrolling Panoramic Ribbon Track ── */}
       <div
         className="relative w-full overflow-hidden py-10"
+        style={{ touchAction: "pan-y" }}
         onMouseEnter={handlePointerEnter}
         onMouseLeave={handlePointerLeave}
         onTouchStart={handlePointerEnter}

@@ -51,8 +51,15 @@ export function TestimonialSection({ prevReady, onReady }: Props) {
   const syncCanvas = useCallback(() => {
     const c = canvasRef.current;
     if (!c) return;
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
+    const isTouch =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 1024 ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0);
+    const maxDpr = isTouch ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    c.width = Math.round(window.innerWidth * dpr);
+    c.height = Math.round(window.innerHeight * dpr);
     drawFrame(Math.round(progressRef.current * (FRAME_COUNT - 1)), true);
   }, [drawFrame]);
 
@@ -134,8 +141,8 @@ export function TestimonialSection({ prevReady, onReady }: Props) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden bg-charcoal"
-      style={{ height: "100vh" }}
+      className="relative w-full h-[100dvh] min-h-[100vh] overflow-hidden bg-charcoal"
+      style={{ height: "100dvh", minHeight: "100vh" }}
     >
       <canvas
         ref={canvasRef}

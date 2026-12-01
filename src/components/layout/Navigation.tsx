@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 const NAV_ITEMS = ["Home", "About", "Services", "Blog", "Contact"] as const;
 type NavItem = (typeof NAV_ITEMS)[number];
@@ -13,6 +13,7 @@ export function Navigation() {
   const pathname = usePathname();
   const router = useRouter();
   const [selected, setSelected] = useState<NavItem>("Home");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const active: NavItem = pathname.startsWith("/services")
     ? "Services"
@@ -23,6 +24,7 @@ export function Navigation() {
         : selected;
 
   const handleNavClick = (item: NavItem) => {
+    setMobileMenuOpen(false);
     setSelected(item);
 
     if (item === "Services") {
@@ -91,9 +93,9 @@ export function Navigation() {
           </div>
         </Link>
 
-        {/* ── Centre: glass pill nav — truly centred ── */}
+        {/* ── Centre: glass pill nav — truly centred (Desktop md+) ── */}
         <div
-          className="glass-dark pointer-events-auto absolute left-1/2 -translate-x-1/2 flex items-center gap-0.5 p-1.5 rounded-full"
+          className="glass-dark pointer-events-auto absolute left-1/2 -translate-x-1/2 hidden md:flex items-center gap-0.5 p-1.5 rounded-full"
         >
           {NAV_ITEMS.map((item) => (
             <button
@@ -123,7 +125,7 @@ export function Navigation() {
           ))}
         </div>
 
-        {/* ── Right: CTA ── */}
+        {/* ── Right: CTA & Mobile Hamburger ── */}
         <div className="pointer-events-auto flex items-center gap-2.5 z-10">
 
           {/* Get Started CTA */}
@@ -133,16 +135,17 @@ export function Navigation() {
               e.preventDefault();
               handleNavClick("Contact");
             }}
-            className="glass-white flex items-center gap-2.5 pl-5 pr-1.5 py-1.5 rounded-full text-[12px] font-sans font-semibold text-charcoal"
+            className="glass-white flex items-center gap-2.5 pl-4 sm:pl-5 pr-1.5 py-1.5 rounded-full text-[11px] sm:text-[12px] font-sans font-semibold text-charcoal shadow-sm"
             style={{ letterSpacing: "0.03em" }}
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.97 }}
             transition={{ duration: 0.18 }}
           >
-            Get Started
+            <span className="hidden xs:inline">Get Started</span>
+            <span className="xs:hidden">Contact</span>
             {/* Arrow badge */}
             <span
-              className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[13px] font-bold flex-shrink-0"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-white text-[12px] sm:text-[13px] font-bold flex-shrink-0"
               style={{
                 background: "#111110",
                 boxShadow: "inset 0 1px 0 rgba(255,255,255,0.1)",
@@ -152,8 +155,75 @@ export function Navigation() {
             </span>
           </motion.a>
 
+          {/* Mobile hamburger menu toggle button (< md) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open navigation menu"}
+            className="md:hidden glass-dark w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white border border-white/20 transition-all hover:bg-white/20 cursor-pointer shadow-lg"
+          >
+            {mobileMenuOpen ? (
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+
         </div>
       </div>
+
+      {/* Mobile dropdown menu (< md) */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="md:hidden pointer-events-auto mt-3 mx-4 p-3 rounded-2xl glass-dark border border-white/15 shadow-[0_16px_40px_rgba(0,0,0,0.6)] flex flex-col gap-1 backdrop-blur-2xl"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isItemActive = active === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handleNavClick(item)}
+                  className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-[13px] font-sans font-medium transition-all cursor-pointer ${
+                    isItemActive
+                      ? "bg-white/20 text-white font-semibold"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <span>{item}</span>
+                  {isItemActive && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#f97316] animate-pulse" />
+                  )}
+                </button>
+              );
+            })}
+            <div className="pt-2 mt-1 border-t border-white/10">
+              <a
+                href="/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick("Contact");
+                }}
+                className="glass-white flex items-center justify-between px-4 py-2.5 rounded-xl text-[12px] font-sans font-semibold text-charcoal shadow-md"
+              >
+                <span>Get Started</span>
+                <span className="w-6 h-6 rounded-full bg-charcoal text-white flex items-center justify-center text-xs">
+                  ↗
+                </span>
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

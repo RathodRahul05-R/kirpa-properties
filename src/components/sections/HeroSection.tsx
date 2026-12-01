@@ -52,8 +52,15 @@ export function HeroSection({ onReady }: HeroProps) {
   const syncCanvas = useCallback(() => {
     const c = canvasRef.current;
     if (!c) return;
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
+    const isTouch =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 1024 ||
+        "ontouchstart" in window ||
+        navigator.maxTouchPoints > 0);
+    const maxDpr = isTouch ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    c.width = Math.round(window.innerWidth * dpr);
+    c.height = Math.round(window.innerHeight * dpr);
     drawFrame(Math.round(progressRef.current * (FRAME_COUNT - 1)), true);
   }, [drawFrame]);
 
@@ -65,9 +72,14 @@ export function HeroSection({ onReady }: HeroProps) {
 
   // ── ScrollTrigger ─────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!preloaderDone || isReduced || isMobile) return;
+    if (!preloaderDone) return;
     const container = containerRef.current;
     if (!container) return;
+
+    if (isReduced) {
+      onReady?.();
+      return;
+    }
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -104,11 +116,11 @@ export function HeroSection({ onReady }: HeroProps) {
     onReady?.();
 
     return () => ctx.revert();
-  }, [preloaderDone, isReduced, isMobile, drawFrame, onReady]);
+  }, [preloaderDone, isReduced, drawFrame, onReady]);
 
   // ── Starting Automatic 3D Scrolling Animation ─────────────────────────────
   useEffect(() => {
-    if (!preloaderDone || isReduced || isMobile) return;
+    if (!preloaderDone || isReduced) return;
 
     let animId: number;
     let forward = true;
@@ -193,40 +205,7 @@ export function HeroSection({ onReady }: HeroProps) {
     );
   }, [preloaderDone]);
 
-  // ── mobile ────────────────────────────────────────────────────────────────
-  if (isMobile || isReduced) {
-    return (
-      <section className="relative w-full h-screen overflow-hidden bg-charcoal">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/frames%201/ezgif-frame-001.jpg"
-          alt="Kirpa"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to top,rgba(26,26,24,0.9) 0%,rgba(26,26,24,0.2) 60%,transparent 100%)",
-          }}
-        />
-        <div className="absolute bottom-14 left-6 right-6">
-          <p
-            className="text-white/50 font-sans text-[9px] uppercase mb-3"
-            style={{ letterSpacing: "0.26em" }}
-          >
-            Kirpa Properties · Dubai
-          </p>
-          <h1 className="font-serif text-white text-5xl leading-tight">
-            Where life is built<br />
-            <em>to be lived in.</em>
-          </h1>
-        </div>
-      </section>
-    );
-  }
-
-  // ── desktop ───────────────────────────────────────────────────────────────
+  // ── render ───────────────────────────────────────────────────────────────
   return (
     <>
       <AnimatePresence>
@@ -242,8 +221,8 @@ export function HeroSection({ onReady }: HeroProps) {
       <div
         ref={containerRef}
         id="hero"
-        className="relative w-full overflow-hidden bg-charcoal"
-        style={{ height: "100vh" }}
+        className="relative w-full h-[100dvh] min-h-[100vh] overflow-hidden bg-charcoal"
+        style={{ height: "100dvh", minHeight: "100vh" }}
       >
         {/* Canvas */}
         <canvas
@@ -284,9 +263,9 @@ export function HeroSection({ onReady }: HeroProps) {
           </p>
         </div>
 
-        {/* BOTTOM-LEFT: scroll-synced tagline */}
+        {/* BOTTOM-LEFT: scroll-synced tagline (Desktop md+) */}
         <div
-          className="hu absolute bottom-24 md:bottom-28 left-8 md:left-14 pointer-events-none z-20"
+          className="hu absolute bottom-24 md:bottom-28 left-8 md:left-14 pointer-events-none z-20 hidden md:block"
           style={{ opacity: 0 }}
         >
           <AnimatePresence mode="wait">
@@ -315,9 +294,9 @@ export function HeroSection({ onReady }: HeroProps) {
           </AnimatePresence>
         </div>
 
-        {/* BOTTOM-CENTER: Actions & Animated Scroll Indicator */}
+        {/* BOTTOM-CENTER: Actions & Animated Scroll Indicator (Desktop md+) */}
         <div
-          className="hu absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-auto flex flex-col items-center gap-3 z-30"
+          className="hu absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-auto hidden md:flex flex-col items-center gap-3 z-30"
           style={{ opacity: 0 }}
         >
           <div className="flex items-center gap-3">
@@ -372,6 +351,68 @@ export function HeroSection({ onReady }: HeroProps) {
               Scroll To Explore
             </span>
             <span className="text-[11px] animate-bounce">↓</span>
+          </button>
+        </div>
+
+        {/* MOBILE & TABLET (< md): Stacked headline and actions with zero overlap */}
+        <div
+          className="hu absolute bottom-14 left-6 right-6 flex flex-col items-start gap-4 z-30 md:hidden pointer-events-auto"
+          style={{ opacity: 0 }}
+        >
+          <div>
+            <p
+              className="text-white/60 font-sans text-[9px] uppercase tracking-[0.24em] mb-2"
+            >
+              Kirpa Properties · Dubai
+            </p>
+            <h1 className="font-serif text-white text-3xl sm:text-4xl leading-tight drop-shadow-md">
+              Where life is built<br />
+              <em className="italic">to be lived in.</em>
+            </h1>
+          </div>
+
+          {/* Stacked Action Buttons */}
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Link
+              href="/services"
+              className="glass-light flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full font-sans font-medium text-white text-[11px] shadow-lg"
+              style={{ letterSpacing: "0.05em" }}
+            >
+              Explore Services
+              <span
+                className="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs"
+                style={{
+                  background: "rgba(255,255,255,0.92)",
+                  color: "#111110",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,1)",
+                }}
+              >
+                ↗
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={toggleAutoTour}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full font-sans font-medium text-[10px] uppercase tracking-wider backdrop-blur-md bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all cursor-pointer shadow-lg"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isAutoPlaying ? "bg-[#22c55e] animate-pulse" : "bg-white/40"
+                }`}
+              />
+              {isAutoPlaying ? "Auto 3D Active" : "Play 3D Tour ▶"}
+            </button>
+          </div>
+
+          {/* Quick scroll down hint */}
+          <button
+            type="button"
+            onClick={handleScrollExplore}
+            className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors cursor-pointer text-[10px] uppercase tracking-[0.16em] pt-0.5"
+          >
+            <span>Scroll to explore</span>
+            <span className="text-[10px] animate-bounce">↓</span>
           </button>
         </div>
 
